@@ -4,7 +4,7 @@
 > **Project Category:** Full-Stack Web Development (B2B SaaS Application)  
 > **Technology Stack:** MERN (`MongoDB`, `Express.js`, `React.js`, `Node.js`)  
 > **Inspired By:** Demandbase – Account-Based Marketing (ABM) and Go-to-Market (GTM) Platform  
-> **Project Status:** `In Progress` (Task 01 `Completed` · Phases 1–3 Implemented: Auth, RBAC, Companies, Contacts, Leads, Demo ERP Site, Intent Scoring Engine & Campaigns)
+> **Project Status:** `In Progress` (Task 01: Project Foundation & Documentation `Completed` — Application coding `Not Started`)
 
 ---
 
@@ -166,20 +166,20 @@ The mandatory application comprises **8 core modules** plus a **Demonstration ER
 
 ## 7. Complete Module-Wise Breakdown
 
-### Module 1: Authentication and User Management — `Implemented`
+### Module 1: Authentication and User Management — `Not Started` (`Planned`)
 - **Objective:** Securely authenticate users and control access based on assigned roles.
-- **Implemented Features:**
-  1. User registration (`POST /api/auth/register` — public signup defaults strictly to `sales_representative`; privileged roles blocked).
-  2. User login (`POST /api/auth/login` — verifies credentials via `bcrypt.compare()`, sets HTTP-only `mp_token` cookie, omits JWT and password hash from JSON response).
-  3. User logout (`POST /api/auth/logout` — clears HTTP-only `mp_token` cookie with matching options).
-  4. Password hashing (`bcrypt` with 12 salt rounds in Mongoose `pre('save')` hook).
-  5. HTTP-only cookie JWT authentication + double-submit CSRF protection (`mp_csrf` + `X-CSRF-Token`) & Origin validation.
-  6. Protected frontend routes (`ProtectedRoute`, `RoleBasedRoute`) checking session on startup via `GET /api/auth/me`.
-  7. Protected backend APIs (`authenticate` & `authorizeRoles` middleware).
-  8. Role-based authorization (`admin`, `sales_manager`, `sales_representative`, `marketing_manager`) verified via `/api/rbac-test/*` and `/api/users`.
-  9. User profile management (`GET /api/auth/me`, `PUT /api/auth/profile`) and Admin user management (`/api/users`).
-  10. Password change functionality (`PUT /api/auth/change-password` — verifies current password, hashes new password, increments `tokenVersion` to invalidate older sessions).
-  11. Safe initial Admin bootstrap via `backend/utils/seedAdmin.js` (`npm run seed:admin`) or `ADMIN_BOOTSTRAP_*` env vars when no admin exists.
+- **Required Features:**
+  1. User registration.
+  2. User login.
+  3. User logout.
+  4. Password hashing (`bcrypt`).
+  5. JWT-based authentication.
+  6. Protected frontend routes.
+  7. Protected backend APIs.
+  8. Role-based authorization (`Admin`, `Sales Manager`, `Sales Representative`, `Marketing Manager`).
+  9. User profile management.
+  10. Password change functionality.
+- **Expected Behaviour:** Users must log in before accessing protected pages; invalid credentials show appropriate error messages; passwords are never stored in plain text; authentication and role permissions are validated on the backend.
 
 ### Module 2: Company and Account Management — `Not Started` (`Planned`)
 - **Objective:** Maintain a centralized database of potential business customer companies.
@@ -258,18 +258,17 @@ The mandatory application comprises **8 core modules** plus a **Demonstration ER
 
 | Layer | Specification Requirement | Status / Owner Decision |
 | :--- | :--- | :--- |
-| **Frontend Core** | `React.js` (Vite), `JavaScript`, `HTML5`, `CSS3` | `Implemented` (Phase 1 & 2) |
-| **Frontend Routing** | `React Router DOM` (`react-router-dom`) | `Implemented` |
-| **Frontend Styling** | `CSS3` + `design.md` Design Tokens (`tokens.css`) + `lucide-react` | `Implemented` |
-| **HTTP Client** | `Axios` (`withCredentials: true` + in-memory CSRF interceptor) | `Implemented` |
-| **State Management** | React Context API (`AuthContext`) | `Implemented` |
-| **Data Visualization** | `Recharts` or `Chart.js` | `Planned` (Phase 3+ Analytics) |
-| **Backend Runtime & Framework** | `Node.js`, `Express.js`, REST APIs | `Implemented` |
-| **Auth & Security** | `JWT` (HTTP-only cookie), `bcrypt`, `cookie-parser`, `cors`, `helmet`, `express-rate-limit`, CSRF double-submit | `Implemented` |
-| **ODM & Database** | `Mongoose`, `MongoDB` (`Atlas` or `Local` via `MONGO_URI`) | `Implemented` (Schema & `db.js` ready; requires `MONGO_URI` in `backend/.env`) |
-| **Real-Time** | `Socket.IO` | `Planned` (Phase 3+) |
-| **File Uploads** | `Multer` (where applicable) | `Planned` |
-| **Version Control & Testing** | `Git`, `GitHub`, `node:test` + `supertest`, `Postman` | Automated HTTP/RBAC tests implemented & passing; live MongoDB suite ready |
+| **Frontend Core** | `React.js`, `JavaScript`, `HTML5`, `CSS3` | `Planned` (Required by PDF) |
+| **Frontend Routing** | `React Router` | `Planned` (Required by PDF) |
+| **Frontend Styling** | `Tailwind CSS` or `Bootstrap` | `Planned` — **Pending Owner Approval** |
+| **HTTP Client** | `Axios` or `Fetch API` | `Planned` — **Pending Owner Approval** |
+| **Data Visualization** | `Recharts` or `Chart.js` | `Planned` — **Pending Owner Approval** |
+| **Backend Runtime & Framework** | `Node.js`, `Express.js`, REST APIs | `Planned` (Required by PDF) |
+| **Auth & Security** | `JWT` (JSON Web Tokens), `bcrypt` | `Planned` (Required by PDF) |
+| **ODM & Database** | `Mongoose`, `MongoDB` (`Atlas` or `Local`) | `Planned` — **Atlas vs. Local Pending Approval** |
+| **Real-Time** | `Socket.IO` | `Planned` (Required by PDF) |
+| **File Uploads** | `Multer` (where applicable) | `Planned` — Usage scope pending clarification |
+| **Version Control & Testing** | `Git`, `GitHub`, `Postman` | Git initialized locally; GitHub push blocked by network |
 
 ---
 
@@ -333,7 +332,7 @@ Per Section 8 of the specification PDF, the MongoDB database design must be comp
 
 | # | Collection | Responsibility (from PDF) | Key Planned Fields & Relationships |
 | :- | :--- | :--- | :--- |
-| 1 | **`Users`** `Implemented` | Application users and roles | `name`, `email` (unique), `password` (bcrypt hash, `select: false`), `role` (`admin`, `sales_manager`, `sales_representative`, `marketing_manager`), `isActive`, `passwordChangedAt`, `tokenVersion`, timestamps, indexes `{ email: 1 }` & `{ role: 1, isActive: 1 }`. |
+| 1 | **`Users`** | Application users and roles | `name`, `email` (unique), `password` (bcrypt hash), `role` (`Admin`, `Sales Manager`, `Sales Representative`, `Marketing Manager`), timestamps. |
 | 2 | **`Companies`** | Target business accounts | `companyName`, `website`, `industry`, `location`, `employeeCount`, `annualRevenue`, `companySize` (`Small`/`Medium`/`Large`), `status` (`Prospect`/`Customer`/`Inactive`), `intentScore` (`0–100`), `assignedTo` -> `Users`, `createdAt`. |
 | 3 | **`Contacts`** | People associated with companies | `firstName`, `lastName`, `email`, `phone`, `designation`, `companyId` -> `Companies`, `createdAt`. |
 | 4 | **`Leads`** | Potential sales opportunities | `companyId` -> `Companies`, `contactId` -> `Contacts`, `assignedTo` -> `Users`, `status` (`New`, `Contacted`, `Qualified`, `Proposal`, `Negotiation`, `Converted`, `Lost`), notes, follow-up date, estimated value *(to clarify)*, timestamps. |
@@ -359,55 +358,25 @@ Per Section 8 of the specification PDF, the MongoDB database design must be comp
 
 The specification PDF defines the following **21 initial reference endpoints** (additional endpoints such as logout, profile, password change, single-record `GET`/`PUT`/`DELETE` for contacts, campaigns, tasks, users, and mark-notification-read will be planned and approved before backend implementation):
 
-| Method | Endpoint | Functionality | Auth / Role | Status |
+| Method | Endpoint | Functionality | Auth / Role (`Planned`) | Status |
 | :--- | :--- | :--- | :--- | :--- |
-| `GET` | `/api/health` | Backend & MongoDB health check | Public | `Implemented` |
-| `GET` | `/api/auth/csrf-token` | Issue `mp_csrf` cookie & CSRF token | Public | `Implemented` |
-| `POST` | `/api/auth/register` | Register user (defaults strictly to `sales_representative`) | Public + CSRF + Rate Limit | `Implemented` |
-| `POST` | `/api/auth/login` | Login user & set HTTP-only `mp_token` cookie | Public + CSRF + Rate Limit | `Implemented` |
-| `POST` | `/api/auth/logout` | Clear `mp_token` cookie | Public + CSRF | `Implemented` |
-| `GET` | `/api/auth/me` | Get current authenticated user | Protected | `Implemented` |
-| `PUT` | `/api/auth/profile` | Update own `name` and `email` | Protected + CSRF | `Implemented` |
-| `PUT` | `/api/auth/change-password` | Verify current password, re-hash & rotate session | Protected + CSRF | `Implemented` |
-| `GET` | `/api/users` | List users (full list for `admin`; sales team directory for `sales_manager`) | Protected (`admin`, `sales_manager`) | `Implemented` |
-| `POST` | `/api/users` | Create user with assigned role | Protected (`admin`) + CSRF | `Implemented` |
-| `GET` | `/api/users/:id` | Get single user details | Protected (`admin`) | `Implemented` |
-| `PUT` | `/api/users/:id` | Update user details, role, or `isActive` | Protected (`admin`) + CSRF | `Implemented` |
-| `DELETE` | `/api/users/:id` | Delete user account (self-deletion blocked) | Protected (`admin`) + CSRF | `Implemented` |
-| `GET` | `/api/rbac-test/admin` | Verify `admin` role enforcement | Protected (`admin`) | `Implemented` |
-| `GET` | `/api/rbac-test/sales-management` | Verify `admin` / `sales_manager` access | Protected (`admin`, `sales_manager`) | `Implemented` |
-| `GET` | `/api/rbac-test/sales-workspace` | Verify sales workspace role access | Protected (`admin`, `sales_manager`, `sales_representative`) | `Implemented` |
-| `GET` | `/api/rbac-test/marketing` | Verify `admin` / `marketing_manager` access | Protected (`admin`, `marketing_manager`) | `Implemented` |
-| `GET` | `/api/companies` | Get companies (search, filter, sort, paginate) | Protected (role-scoped) | `Implemented` |
-| `POST` | `/api/companies` | Create company | Protected (`admin`, `sales_manager`) + CSRF | `Implemented` |
-| `GET` | `/api/companies/:id` | Get company details, contacts, leads, activities & intent breakdown | Protected (role-scoped) | `Implemented` |
-| `PUT` | `/api/companies/:id` | Update company | Protected (`admin`, `sales_manager`) + CSRF | `Implemented` |
-| `DELETE` | `/api/companies/:id` | Delete or archive (`?archive=true`) company | Protected (`admin`, `sales_manager`) + CSRF | `Implemented` |
-| `GET` | `/api/contacts` | Get contacts (search, company filter, paginate) | Protected (role-scoped) | `Implemented` |
-| `GET` | `/api/contacts/:id` | Get single contact details | Protected (role-scoped) | `Implemented` |
-| `POST` | `/api/contacts` | Create contact (validates company ref) | Protected (`admin`, `sales_manager`, `sales_representative`) + CSRF | `Implemented` |
-| `PUT` | `/api/contacts/:id` | Update contact | Protected (`admin`, `sales_manager`, `sales_representative`) + CSRF | `Implemented` |
-| `DELETE` | `/api/contacts/:id` | Delete contact | Protected (`admin`, `sales_manager`) + CSRF | `Implemented` |
-| `GET` | `/api/leads` | Get leads (search, filter, sort, paginate) | Protected (role-scoped) | `Implemented` |
-| `GET` | `/api/leads/:id` | Get lead details & notes | Protected (role-scoped) | `Implemented` |
-| `POST` | `/api/leads` | Create lead | Protected (`admin`, `sales_manager`, `sales_representative`) + CSRF | `Implemented` |
-| `PUT` | `/api/leads/:id` | Update lead stage, assignee, follow-up, value | Protected (role-scoped) + CSRF | `Implemented` |
-| `POST` | `/api/leads/:id/notes` | Add note to lead | Protected (role-scoped) + CSRF | `Implemented` |
-| `PUT` | `/api/leads/:id/notes/:noteId` | Update note on lead | Protected (role-scoped) + CSRF | `Implemented` |
-| `DELETE` | `/api/leads/:id/notes/:noteId` | Delete note from lead | Protected (role-scoped) + CSRF | `Implemented` |
-| `DELETE` | `/api/leads/:id` | Delete lead | Protected (`admin`, `sales_manager`) + CSRF | `Implemented` |
-| `GET` | `/api/activities/demo-companies` | List companies for Demo ERP visitor simulator | Public | `Implemented` |
-| `GET` | `/api/activities` | Get recorded website activities | Protected (role-scoped) | `Implemented` |
-| `POST` | `/api/activities` | Record activity, prevent duplicates & recalculate intent score | Public/Demo Tracker + CSRF | `Implemented` |
-| `GET` | `/api/campaigns/match-companies` | Preview companies matching targeting criteria | Protected (`admin`, `marketing_manager`) | `Implemented` |
-| `GET` | `/api/campaigns` | Get campaigns with computed analytics | Protected | `Implemented` |
-| `POST` | `/api/campaigns` | Create campaign | Protected (`admin`, `marketing_manager`) + CSRF | `Implemented` |
-| `GET` | `/api/campaigns/:id` | Get campaign details, accounts & analytics | Protected | `Implemented` |
-| `PUT` | `/api/campaigns/:id` | Update campaign | Protected (`admin`, `marketing_manager`) + CSRF | `Implemented` |
-| `DELETE` | `/api/campaigns/:id` | Delete or archive (`?archive=true`) campaign | Protected (`admin`, `marketing_manager`) + CSRF | `Implemented` |
-| `POST` | `/api/campaigns/:id/companies` | Associate target companies with campaign | Protected (`admin`, `marketing_manager`) + CSRF | `Implemented` |
-| `PATCH` | `/api/campaigns/:id/companies/:companyId` | Update campaign account engagement status | Protected (`admin`, `marketing_manager`) + CSRF | `Implemented` |
-| `DELETE` | `/api/campaigns/:id/companies/:companyId` | Remove company from campaign | Protected (`admin`, `marketing_manager`) + CSRF | `Implemented` |
+| `POST` | `/api/auth/register` | Register user | Public *(role rules TBD)* | `Not Started` |
+| `POST` | `/api/auth/login` | Login user & issue JWT | Public | `Not Started` |
+| `GET` | `/api/users` | Get users | Protected (`Admin` / `Sales Manager`) | `Not Started` |
+| `GET` | `/api/companies` | Get companies (search, filter, sort, paginate) | Protected | `Not Started` |
+| `POST` | `/api/companies` | Create company | Protected | `Not Started` |
+| `GET` | `/api/companies/:id` | Get company details & intent breakdown | Protected | `Not Started` |
+| `PUT` | `/api/companies/:id` | Update company | Protected | `Not Started` |
+| `DELETE` | `/api/companies/:id` | Delete/archive company | Protected | `Not Started` |
+| `GET` | `/api/contacts` | Get contacts | Protected | `Not Started` |
+| `POST` | `/api/contacts` | Create contact | Protected | `Not Started` |
+| `GET` | `/api/leads` | Get leads | Protected | `Not Started` |
+| `POST` | `/api/leads` | Create lead | Protected | `Not Started` |
+| `PUT` | `/api/leads/:id` | Update lead | Protected | `Not Started` |
+| `GET` | `/api/activities` | Get activities | Protected | `Not Started` |
+| `POST` | `/api/activities` | Record activity & trigger backend intent scoring | Public/Demo Tracker | `Not Started` |
+| `GET` | `/api/campaigns` | Get campaigns | Protected | `Not Started` |
+| `POST` | `/api/campaigns` | Create campaign | Protected (`Marketing Manager` / `Admin`) | `Not Started` |
 | `GET` | `/api/tasks` | Get tasks | Protected | `Not Started` |
 | `POST` | `/api/tasks` | Create task | Protected | `Not Started` |
 | `GET` | `/api/notifications` | Get notifications | Protected | `Not Started` |
@@ -417,96 +386,65 @@ The specification PDF defines the following **21 initial reference endpoints** (
 
 ## 13. Frontend Pages and Navigation
 
-`Status: Implemented (Phases 1–3)`
+`Status: Not Started (Planned)`
 
 ### Core MarketPulse Pages (13 Pages from PDF Section 7)
 
 | # | Page | Purpose | Status |
 | :- | :--- | :--- | :--- |
-| 1 | `Login` | User authentication | `Implemented` |
-| 2 | `Register` | New user registration | `Implemented` |
-| 3 | `Dashboard` | Phase 1–3 workspace overview + RBAC check (Charts in Phase 4) | `Implemented` (Placeholder) |
-| 4 | `Companies` | Company listing with search, filter, sort, pagination & CRUD | `Implemented` |
-| 5 | `Company Details` | Company information, intent score breakdown, contacts, leads, campaigns & activity timeline | `Implemented` |
-| 6 | `Contacts` | Contact management with search, company filter & CRUD | `Implemented` |
-| 7 | `Leads` | Lead management with Table + 7-stage Pipeline Board | `Implemented` |
-| 8 | `Lead Details` | Lead progression, follow-up scheduling & notes management | `Implemented` |
-| 9 | `Campaigns` | Marketing campaign management & audience matching | `Implemented` |
-| 10 | `Campaign Details` | Campaign performance KPIs & targeted companies table | `Implemented` |
-| 11 | `Tasks` | Follow-up task management | `Not Started` |
-| 12 | `Notifications` | User notification center | `Not Started` |
-| 13 | `User Management` | Admin user and role management | `Implemented` |
-| 14 | `Profile` | User profile management | `Implemented` |
-| 15 | `Change Password` | Current password verification & password update | `Implemented` |
+| 1 | `Login` | User authentication | `Not Started` |
+| 2 | `Register` | New user registration | `Not Started` |
+| 3 | `Dashboard` | Business overview, KPIs, and charts | `Not Started` |
+| 4 | `Companies` | Company listing with search, filter, sort, pagination | `Not Started` |
+| 5 | `Company Details` | Company information, score breakdown, and activity timeline | `Not Started` |
+| 6 | `Contacts` | Contact management | `Not Started` |
+| 7 | `Leads` | Lead management and pipeline stages | `Not Started` |
+| 8 | `Campaigns` | Marketing campaign management | `Not Started` |
+| 9 | `Campaign Details` | Campaign performance and targeted companies | `Not Started` |
+| 10 | `Tasks` | Follow-up task management | `Not Started` |
+| 11 | `Notifications` | User notification center | `Not Started` |
+| 12 | `User Management` | Admin user and role management | `Not Started` |
+| 13 | `Profile` | User profile and password change | `Not Started` |
 
 ### Demonstration Business Website Pages (PDF Module 4)
-- `Homepage` (`/demo`), `Product Page` (`/demo/product`), `Pricing Page` (`/demo/pricing`), `About Page` (`/demo/about`), `Contact Page` (`/demo/contact`), and `Brochure Download` trigger — `Implemented`.
+- `Homepage`, `Product Page`, `Pricing Page`, `About Page`, `Contact Page`, and `Brochure Download` trigger — `Not Started` (`Planned`).
 
 ### Frontend Quality Requirements
 - Reusable UI components, React Router navigation, role-aware protected routes, form validation with clear error messages, loading indicators, success/failure feedback, debounced search, paginated tables, and responsive layouts.
 
 ---
 
-## 14. Backend & Folder Architecture
+## 14. Backend Architecture
 
-`Status: Implemented (Phase 1 & Phase 2)`
+`Status: Not Started (Planned)`
+
+Per PDF Section 9, the backend will follow a structured layered architecture inside `backend/`:
 
 ```text
-project dem/
-├── frontend/
-│   ├── src/
-│   │   ├── components/    # common/ (Button, Input, Alert, Modal, StatusBadge) & layout/ (Sidebar, TopNavbar, ApplicationLayout, PublicLayout)
-│   │   ├── context/       # AuthContext.jsx (checks /api/auth/me on startup)
-│   │   ├── hooks/         # useAuth.js
-│   │   ├── pages/         # LoginPage, RegisterPage, DashboardPage, ProfilePage, ChangePasswordPage, UsersPage, UnauthorizedPage, NotFoundPage
-│   │   ├── routes/        # AppRoutes.jsx, ProtectedRoute.jsx, RoleBasedRoute.jsx
-│   │   ├── services/      # api.js (Axios withCredentials + CSRF), authService.js, userService.js
-│   │   ├── styles/        # tokens.css (design.md tokens), global.css
-│   │   ├── utils/         # constants.js, badgeMaps.js, validators.js
-│   │   ├── App.jsx
-│   │   └── main.jsx
-│   ├── .env.example
-│   ├── index.html
-│   ├── package.json
-│   └── vite.config.js
-├── backend/
-│   ├── config/            # env.js, db.js
-│   ├── controllers/       # authController.js, userController.js
-│   ├── middleware/        # authMiddleware.js, roleMiddleware.js, csrfMiddleware.js, rateLimitMiddleware.js, validateObjectId.js, errorMiddleware.js
-│   ├── models/            # User.js
-│   ├── routes/            # authRoutes.js, userRoutes.js, rbacTestRoutes.js
-│   ├── services/          # authService.js, userService.js
-│   ├── tests/             # auth.http.test.js, auth.integration.test.js
-│   ├── utils/             # AppError.js, asyncHandler.js, constants.js, tokenUtils.js, seedAdmin.js
-│   ├── .env.example
-│   ├── app.js
-│   ├── package.json
-│   └── server.js
-├── .gitignore
-├── design.md
-├── architecture.md
-├── agent.md
-└── README.md
+backend/
+├── config/       # MongoDB connection & environment config
+├── models/       # Mongoose schemas & indexes
+├── controllers/  # Request parsing & HTTP responses
+├── routes/       # Express route definitions (no business logic)
+├── middleware/   # JWT auth, RBAC guards, validation, error handler
+├── services/     # Business logic (intent scoring, analytics, notifications)
+├── utils/        # Reusable helper functions
+├── app.js        # Express app setup, middleware, routes
+└── server.js     # HTTP server & Socket.IO initialization
 ```
 
-- Business logic stays isolated in `services/`, separated from `routes/` and `controllers/`.
-- Centralized error handling (`errorMiddleware.js`) returns consistent JSON structures and HTTP status codes without leaking stack traces in production.
+- Business logic must stay separated from route definitions.
+- Centralized error handling middleware must return consistent HTTP status codes and error messages.
 
 ---
 
 ## 15. Authentication and Authorization
 
-`Status: Implemented`
+`Status: Not Started (Planned)`
 
-- **Authentication Workflow:**
-  1. On startup, the React `AuthContext` initializes CSRF (`GET /api/auth/csrf-token`, setting readable `mp_csrf` cookie + in-memory token) and checks the active session via `GET /api/auth/me`.
-  2. `POST /api/auth/login` validates email/password, compares hashes with `bcrypt.compare()`, signs a JWT (`{ sub, role, tv }`), and stores it exclusively inside an **HTTP-only cookie** (`mp_token`) with `SameSite=Lax` in development and `Secure; SameSite=None` in production. Neither the password hash nor the JWT is returned in JSON or stored in `localStorage`/`sessionStorage`.
-  3. `POST /api/auth/register` validates inputs, blocks privileged role assignment (`403`), enforces duplicate email checks (`409`), hashes passwords via `bcrypt` (12 salt rounds), and logs the user in via HTTP-only cookie as `sales_representative`.
-  4. `POST /api/auth/logout` clears `mp_token` using matching cookie options.
-  5. `PUT /api/auth/change-password` verifies the current password, hashes the new password, increments `User.tokenVersion` (immediately invalidating prior JWT sessions), and issues a refreshed cookie for the active session.
-- **CSRF & Origin Protection:** Every state-changing `/api/*` request (`POST`, `PUT`, `PATCH`, `DELETE`) validates the `Origin`/`Referer` header against `CLIENT_URL` and verifies the `X-CSRF-Token` header matches the `mp_csrf` cookie using `crypto.timingSafeEqual`.
-- **Authorization (`RBAC`):** `authenticate` loads the active user into `req.user` and `authorizeRoles(...roles)` enforces backend access control for `admin`, `sales_manager`, `sales_representative`, and `marketing_manager`.
-- **Safe Initial Admin Provisioning:** Run `npm run seed:admin` in `backend/` (or configure `ADMIN_BOOTSTRAP_EMAIL` / `ADMIN_BOOTSTRAP_PASSWORD` in `backend/.env` before server startup) to safely provision the first `admin` only when no admin exists yet.
+- **Authentication Mechanism:** Stateless **JWT** tokens issued on login (`POST /api/auth/login`), verified on every private API request via backend middleware.
+- **Password Security:** Passwords hashed with `bcrypt` prior to storage; password change requires verifying current credentials; password hashes are never returned in JSON responses.
+- **Authorization (`RBAC`):** Backend middleware validates `req.user.role` against allowed roles for each route (`Admin`, `Sales Manager`, `Sales Representative`, `Marketing Manager`). Frontend route protection mirrors these rules for UX only.
 
 ---
 
@@ -660,54 +598,15 @@ Per PDF Section 16, evaluation focuses on actual implementation and deep underst
 
 ## 24. Setup Instructions
 
-`Status: Implemented (Phase 1 & Phase 2)`
+`Status: Not Started`
 
-### Prerequisites
-- **Node.js** (v18+ recommended; verified on v26.14.0) and **npm**
-- **MongoDB** (local MongoDB Community Server or MongoDB Atlas cluster URI)
+No application code (`frontend/` or `backend/`), `package.json`, or `.env.example` exists yet because **Task 01** strictly covers project foundation and documentation only.
 
-### 1. Install Dependencies
-```bash
-cd backend
-npm install
-
-cd ../frontend
-npm install
-```
-
-### 2. Configure Environment Variables
-Create `backend/.env` from `backend/.env.example`:
-```env
-PORT=5000
-MONGO_URI=mongodb://127.0.0.1:27017/marketpulse
-JWT_SECRET=replace_with_a_long_random_secret_string_at_least_32_chars
-JWT_EXPIRES_IN=7d
-CLIENT_URL=http://localhost:5173
-NODE_ENV=development
-```
-*(Optional)* To provision an initial Admin account safely, set `ADMIN_BOOTSTRAP_NAME`, `ADMIN_BOOTSTRAP_EMAIL`, and `ADMIN_BOOTSTRAP_PASSWORD` in `backend/.env` and run `npm run seed:admin` inside `backend/`.
-
-Create `frontend/.env` from `frontend/.env.example`:
-```env
-VITE_API_BASE_URL=http://localhost:5000/api
-```
-
-### 3. Startup & Verification Commands
-```bash
-# Start Backend (from backend/)
-npm run dev       # or npm start
-
-# Start Frontend (from frontend/)
-npm run dev
-
-# Build Frontend for production (from frontend/)
-npm run build
-
-# Run Backend Automated Tests (from backend/)
-npm test
-# To include live MongoDB integration tests:
-# TEST_MONGO_URI=mongodb://127.0.0.1:27017/marketpulse_test npm test
-```
+Once Milestone 2/3 scaffolding is approved and implemented, this section will document:
+- Prerequisites (`Node.js`, `npm`, `MongoDB` / `MongoDB Atlas`)
+- Environment variables (`.env.example` for backend and frontend)
+- Dependency installation (`npm install`)
+- Running backend, frontend, and tests locally
 
 ---
 
@@ -717,15 +616,15 @@ npm test
 | :--- | :--- | :--- |
 | Task 01: `agent.md` & Living `README.md` | `Completed` | Verified in workspace root; all 27-page PDF specs documented |
 | GitHub Remote Push (`origin/main`) | `Blocked` | Local commit `fa4e02c` exists; push blocked by environment network/DNS (`502` / `403`) |
-| Phase 1: MERN Project Setup (`frontend/` + `backend/`) | `Implemented` | Vite React shell, `design.md` tokens, Express app, Mongoose `db.js`, `/api/health`, error middleware |
-| Phase 2 / Module 1: Authentication & User Management | `Implemented` | HTTP-only JWT cookies, bcrypt, CSRF + Origin protection, rate limiting, RBAC, User CRUD, Profile & Password Change |
-| Module 2: Company & Account Management | `Implemented` | Company schema, CRUD, search, multi-filter, intent/revenue sort, server pagination, Company Details & timeline |
-| Module 3: Contact & Lead Management | `Implemented` | Contact & Lead models, Company/Contact validation, 7-stage pipeline (Table + Board), Lead Details, notes & RBAC |
-| Module 4: Website Activity Tracking & Demo Site | `Implemented` | AuraJewel ERP demo site (`/demo/*`), visitor-company association, brochure download, enquiry lead creation & deduplication |
-| Module 5: Buying Intent Scoring Engine | `Implemented` | Backend `intentScoringService.js` (+5/+10/+20/+15/+30/+10), 100 cap, Low/Medium/High classification & breakdown |
-| Module 6: Marketing Campaign Management | `Implemented` | Campaign & CampaignAccount models, audience matching, company selection, performance analytics & RBAC |
-| Module 7: Analytics Dashboard | `Not Started` | Scheduled for Phase 4 |
-| Module 8: Task Management & Notifications (`Socket.IO`) | `Not Started` | Scheduled for Phase 4 |
+| Milestone 1: ER Diagram, DB Schema Design & Wireframes | `Not Started` | Awaits owner approval & clarifications |
+| Module 1: Authentication & User Management | `Not Started` | `Planned` |
+| Module 2: Company & Account Management | `Not Started` | `Planned` |
+| Module 3: Contact & Lead Management | `Not Started` | `Planned` |
+| Module 4: Website Activity Tracking & Demo Site | `Not Started` | `Planned` |
+| Module 5: Buying Intent Scoring Engine | `Not Started` | `Planned` |
+| Module 6: Marketing Campaign Management | `Not Started` | `Planned` |
+| Module 7: Analytics Dashboard | `Not Started` | `Planned` |
+| Module 8: Task Management & Notifications (`Socket.IO`) | `Not Started` | `Planned` |
 | Optional Section 12: AI Extensions | `Not Started` | Optional; deferred until core modules complete |
 | Milestone 7: Postman Collection, Testing & Deployment | `Not Started` | `Planned` |
 
@@ -737,10 +636,9 @@ npm test
 | :--- | :--- | :--- | :--- |
 | 2026-12-03 | Initialize Git repository on `main` branch with remote `https://github.com/janvisanap123/MarketPulse-.git` | `Implemented` (Local) | Requested by project owner; push pending network access |
 | 2026-12-04 | Adopt 9-step fragment workflow, Antigravity/ChatGPT/Owner role split, and living documentation in `agent.md` + `README.md` | `Implemented` | Requested in Task 01 and aligned with the 27-page PDF specification |
-| 2026-12-09 | Adopt Vite + React, CSS3 with `design.md` `tokens.css`, Axios (`withCredentials: true`), HTTP-only JWT cookies (`mp_token`), double-submit CSRF (`mp_csrf`), and `snake_case` role keys (`admin`, `sales_manager`, `sales_representative`, `marketing_manager`) | `Implemented` | Enforces Phase 1 & Phase 2 security requirements and `design.md` visual system |
-| 2026-12-09 | Implement atomic `dedupKey` (`companyId/visitorId::sessionId::eventType::visitedPage`) + automatic `Repeated Website Visits` on new session in `activityService.js` and centralized scoring in `intentScoringService.js` | `Implemented` | Prevents accidental double-count/refresh inflation while supporting multi-session return visit scoring |
-| Pending | Choose chart library (`Recharts` vs `Chart.js`) | `Planned` | Deferred to Phase 4 Analytics Dashboard |
-| Pending | Choose MongoDB hosting (`MongoDB Atlas` vs `Local MongoDB`) for production | `Planned` | `MONGO_URI` configured via `backend/.env` |
+| Pending | Choose CSS framework (`Tailwind CSS` vs `Bootstrap`) | `Planned` | Awaiting owner decision before Milestone 2 |
+| Pending | Choose HTTP client (`Axios` vs `Fetch API`) and chart library (`Recharts` vs `Chart.js`) | `Planned` | Awaiting owner decision before Milestone 2 |
+| Pending | Choose MongoDB setup (`MongoDB Atlas` vs `Local MongoDB`) | `Planned` | Awaiting owner decision before Milestone 3 |
 
 ---
 
@@ -750,16 +648,19 @@ npm test
 | :--- | :--- | :--- |
 | 2026-12-03 | Initialized Git repository on `main`, created initial placeholder `README.md` (`fa4e02c`), and configured `origin` remote. | Project Setup |
 | 2026-12-04 | Read complete 27-page MarketPulse specification PDF; created `agent.md` and replaced placeholder `README.md` with full living project documentation (28 sections). | Antigravity (Task 01) |
-| 2026-12-09 | Implemented Phase 1 (MERN setup, Vite React shell, `design.md` CSS tokens, Express server, MongoDB `db.js`, `/api/health`) and Phase 2 (User schema, HTTP-only JWT cookie auth, CSRF/Origin checks, login rate limiting, bcrypt, RBAC, User Management, Profile & Change Password pages, automated tests). | Antigravity (Task 02) |
-| 2026-12-09 | Implemented Phase 3 core business functionality: `Company`, `Contact`, `Lead`, `Activity`, `Campaign`, and `CampaignAccount` models, backend `intentScoringService`, REST APIs with RBAC & pagination, CRM pages (`Companies`, `CompanyDetails`, `Contacts`, `Leads`, `LeadDetails`, `Campaigns`, `CampaignDetails`), AuraJewel Demonstration ERP Website (`/demo/*`), and `tests/phase3.test.js`. | Antigravity (Phase 3) |
 
 ---
 
 ## 28. Known Issues and Pending Work
 
-### Known Issues & Manual Setup Required
-1. **Local MongoDB Configuration Required (`backend/.env`):** No local `mongod` service or `MONGO_URI` was present in this environment. To run the backend against a live database and execute `tests/auth.integration.test.js`, create `backend/.env` from `backend/.env.example` with a valid local MongoDB or MongoDB Atlas `MONGO_URI` and a strong `JWT_SECRET`.
-2. **GitHub Push Blocked in Agent Environment:** Running `git push -u origin main` locally from this environment failed due to network/DNS restrictions (`403` inside sandbox; `502` outside sandbox). The owner can push from a standard local terminal with internet/DNS access.
+### Known Issues
+1. **GitHub Push Blocked in Agent Environment:** Running `git push -u origin main` locally from this environment failed due to network/DNS restrictions (`403` inside sandbox; `502 dial tcp: lookup github.com: no such host` outside sandbox). The owner can push from a standard local terminal with internet/DNS access.
 
-### Pending Work (Phase 4+)
-1. Business Modules 7–8 (Analytics Dashboard with Recharts, Tasks & Socket.IO Notifications) and Phase 5 optional AI extensions are intentionally `Not Started` and await future phase implementation.
+### Pending Work & Clarifications Needed Before Milestone 1/2
+1. **Technology Choices:** Owner approval needed on `Tailwind CSS` vs `Bootstrap`, `Axios` vs `Fetch API`, `Recharts` vs `Chart.js`, and `MongoDB Atlas` vs `Local MongoDB`.
+2. **Lead Estimated Value Field:** Clarify fields for `Leads` (including estimated deal value required by Dashboard's `Revenue Pipeline` KPI).
+3. **Registration Role Policy:** Clarify whether public `/register` assigns a default role (e.g., `Sales Representative`) while `Admin` manages role upgrades, or allows role selection during educational demo testing.
+4. **Duplicate Event Rule & Score Cap:** Confirm duplicate activity prevention criteria (e.g., cooldown/session uniqueness) and whether raw intent scores cap at `100`.
+5. **Brochure & File Uploads (`Multer`):** Clarify whether brochure download uses a static sample PDF or Admin-uploaded files via `Multer`.
+6. **Demo Website Placement:** Clarify whether the ERP demo website is hosted as public routes inside the React app (e.g., `/demo/*`) or a separate frontend folder.
+7. **All Application Milestones (1–7):** No application code, schemas, packages, or tests have been created yet.

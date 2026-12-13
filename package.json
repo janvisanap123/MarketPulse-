@@ -1,0 +1,15 @@
+{
+  "name": "marketpulse-workspace",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Root workspace runner for MarketPulse MERN application",
+  "scripts": {
+    "dev": "node -e \"const{spawn}=require('child_process');const b=spawn('npm',['--prefix','backend','run','dev'],{stdio:'inherit',shell:true});const f=spawn('npm',['--prefix','frontend','run','dev'],{stdio:'inherit',shell:true});const stop=()=>{b.kill();f.kill();process.exit();};process.on('SIGINT',stop);process.on('SIGTERM',stop);\"",
+    "backend": "npm --prefix backend run dev",
+    "start:backend": "npm --prefix backend start",
+    "frontend": "npm --prefix frontend run dev",
+    "build": "npm --prefix frontend run build",
+    "test": "npm --prefix backend test",
+    "seed:admin": "npm --prefix backend run seed:admin"
+  }
+}

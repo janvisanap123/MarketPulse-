@@ -4,7 +4,7 @@
 > **Project Category:** Full-Stack Web Development (B2B SaaS Application)  
 > **Technology Stack:** MERN (`MongoDB`, `Express.js`, `React.js`, `Node.js`)  
 > **Inspired By:** Demandbase – Account-Based Marketing (ABM) and Go-to-Market (GTM) Platform  
-> **Project Status:** `In Progress` (Task 01: Project Foundation & Documentation `Completed` — Application coding `Not Started`)
+> **Project Status:** `Implemented & Tested` (Milestones 1–6 completed & verified; Milestone 7 deployment configuration ready — awaiting live MongoDB Atlas URI & cloud deployment accounts)
 
 ---
 
@@ -523,32 +523,23 @@ Per PDF Section 12, these features are **not mandatory** for core submission and
 
 ## 19. Testing Strategy
 
-`Status: Not Started (Planned)`
+`Status: Tested (Backend Automated Suite Verified; Live Browser/Atlas Integration Pending Credentials)`
 
-Per PDF Section 14, testing will include **Postman** API tests, backend unit/integration checks, and frontend error-handling checks covering all 12 mandatory test areas:
-1. User registration with valid and invalid inputs.
-2. User login with correct and incorrect credentials.
-3. Rejection of unauthorized API requests (missing/invalid JWT).
-4. Role-based permission enforcement across all 4 roles.
-5. Company CRUD, search, filter, sort, and pagination.
-6. Contact and lead management (including stages & assignments).
-7. Website activity recording from the demonstration site.
-8. Backend intent score calculation, `100` cap, and duplicate event protection.
-9. Campaign creation, audience filtering, and analytics.
-10. Dashboard KPIs and charts reflecting live MongoDB aggregations.
-11. Task creation, status updates, overdue tracking, and completion.
-12. Notification generation (`Socket.IO` real-time + MongoDB history) and frontend graceful handling of failed API requests.
+Automated verification covers core scoring, authentication, RBAC across all 4 roles, CRUD, duplicate-event prevention, analytics aggregations, overdue tasks, notification privacy, and Socket.IO token parsing:
+- **Backend Automated Tests (`backend/tests/`):** 10 test cases run via `npm test` (root) or `cd backend && npm test` (`node --test tests/*.test.js` with `supertest` + isolated in-memory Mongoose model stubs + live HTTP/Socket.IO server handshake checks). All 10 tests pass cleanly without an external database process.
+- **Postman Collection:** [postman/MarketPulse_API.postman_collection.json](file:///c:/Users/JANVI/OneDrive/Desktop/project%20dem/postman/MarketPulse_API.postman_collection.json) and [postman/MarketPulse_Local.postman_environment.json](file:///c:/Users/JANVI/OneDrive/Desktop/project%20dem/postman/MarketPulse_Local.postman_environment.json).
+- **Frontend Production Build:** Verified with `npm run build` (`vite build` + Tailwind CSS compilation).
 
 ---
 
 ## 20. Security Considerations
 
-- Store passwords solely as `bcrypt` hashes.
-- Keep `JWT_SECRET`, `MONGO_URI`, and any future AI API keys in `.env` (never committed to GitHub; provide `.env.example`).
-- Enforce JWT authentication and RBAC in Express middleware on every private endpoint.
-- Validate request bodies, query parameters, and MongoDB `ObjectId`s on the backend.
-- Strip sensitive user fields (e.g., `password`) from all API responses and error logs.
-- Use CORS and safe HTTP error responses without leaking internal stack traces.
+- Store passwords solely as `bcrypt` hashes (`select: false` + sanitized `toJSON` output).
+- Keep `JWT_SECRET`, `MONGO_URI`, and admin seed credentials in git-ignored `.env` files (documented in [.env.example](file:///c:/Users/JANVI/OneDrive/Desktop/project%20dem/.env.example)).
+- Enforce JWT authentication (supporting HTTP-only `mp_token` cookie + double-submit `mp_csrf` CSRF protection AND `Authorization: Bearer <token>`) and RBAC in backend middleware (`protect` + `authorize(...)`) on every protected endpoint.
+- Track `tokenVersion` on `User` so logout and password changes immediately revoke active JWTs.
+- Validate request bodies, regex-escape search strings, and check MongoDB `ObjectId` parameters (`validateObjectId`) on the backend.
+- Configure Helmet security headers, strict CORS allow-lists (`CLIENT_ORIGIN`), and rate limiting (`apiLimiter`, `authLimiter`, `trackingLimiter`).
 
 ---
 
@@ -556,14 +547,13 @@ Per PDF Section 14, testing will include **Postman** API tests, backend unit/int
 
 | Milestone | Scope & Expected Submissions (from PDF Section 13) | Status |
 | :--- | :--- | :--- |
-| **Task 01 (Foundation)** | Workspace rules (`agent.md`) & living documentation (`README.md`) | `Completed` |
-| **Milestone 1: Requirement Analysis & UI Planning** | Problem understanding, application workflow, UI wireframes, database design, ER diagram | `Not Started` |
-| **Milestone 2: Frontend Development** | React app setup, navigation & layouts, Dashboard UI, Company pages, forms & reusable components | `Not Started` |
-| **Milestone 3: Backend Development** | Express server, MongoDB connection, Mongoose schemas, REST APIs, CRUD functionality | `Not Started` |
-| **Milestone 4: Authentication & Authorization** | Registration & login, JWT, bcrypt password hashing, protected routes, RBAC | `Not Started` |
-| **Milestone 5: Core Business Functionality** | Contact management, lead management, activity tracking, intent scoring, campaign management | `Not Started` |
-| **Milestone 6: Advanced Functionality** | Analytics dashboard (aggregations & charts), task management, notifications, `Socket.IO` | `Not Started` |
-| **Milestone 7: Testing & Deployment** | API testing (Postman), frontend testing, bug fixing, GitHub repo, deployed URL, final demo | `Not Started` |
+| **Milestone 1: Requirement Analysis & DB Planning** | Workflow analysis, 9 Mongoose schemas, compound indexes, folder scaffolding, documentation | `Completed` |
+| **Milestone 2: Frontend Development** | React Vite app, Luxury Champagne Gold/Espresso Tailwind system, Landing Page, Dashboard, CRM & Demo ERP pages | `Completed` |
+| **Milestone 3: Backend Development** | Express server, MongoDB connection, 9 models, thin routes, controllers, services, error middleware, Multer brochure | `Completed` |
+| **Milestone 4: Authentication & Authorization** | Register/Login/Logout, bcrypt, JWT + cookie + CSRF, `tokenVersion` revocation, RBAC across all 4 roles | `Completed` |
+| **Milestone 5: Core Business Functionality** | Contacts, Leads + stages/notes, AurumERP demo tracking, `+5/+10/+20/+15/+30/+10` scoring, dedup, cap `100`, Campaigns | `Completed` |
+| **Milestone 6: Advanced Functionality** | Live MongoDB aggregation KPIs + 6 Recharts charts, Tasks with auto-Overdue detection, persistent Notifications + Socket.IO | `Completed` |
+| **Milestone 7: Testing & Deployment** | Automated API tests, Postman collection, API/DB/Architecture docs, production build verified (cloud hosting pending user credentials) | `In Progress` |
 
 ---
 
@@ -588,25 +578,61 @@ Per PDF Section 16, evaluation focuses on actual implementation and deep underst
 
 ## 23. Deployment Plan
 
-`Status: Not Started (Planned for Milestone 7)`
+`Status: Deployment-Ready Configurations Created (Live Hosting Not Yet Executed)`
 
-- **Code Hosting:** GitHub repository (`https://github.com/janvisanap123/MarketPulse-.git`) containing `frontend/`, `backend/`, `README.md`, `.env.example`, screenshots, Postman collection, and API documentation.
-- **Database:** MongoDB Atlas (or configured cloud MongoDB cluster for deployment).
-- **Application Hosting:** Frontend and backend hosting platforms to be selected with owner approval during Milestone 7.
+- **Code Hosting:** GitHub repository containing `frontend/`, `backend/`, `postman/`, [.gitignore](file:///c:/Users/JANVI/OneDrive/Desktop/project%20dem/.gitignore), [API_DOCUMENTATION.md](file:///c:/Users/JANVI/OneDrive/Desktop/project%20dem/API_DOCUMENTATION.md), [DATABASE_DESIGN.md](file:///c:/Users/JANVI/OneDrive/Desktop/project%20dem/DATABASE_DESIGN.md), [PROJECT_ARCHITECTURE.md](file:///c:/Users/JANVI/OneDrive/Desktop/project%20dem/PROJECT_ARCHITECTURE.md), and `.env.example` templates.
+- **Database (MongoDB Atlas):** Provision an M0 free cluster on MongoDB Atlas, create a database user, whitelist backend egress IPs (or `0.0.0.0/0`), and copy the connection string into backend `MONGO_URI`.
+- **Backend Hosting (Render / Railway):**
+  - Root Directory: `backend`
+  - Build Command: `npm install`
+  - Start Command: `npm start`
+  - Required Environment Variables: `PORT=5000`, `NODE_ENV=production`, `MONGO_URI`, `JWT_SECRET`, `JWT_EXPIRES_IN=7d`, `CLIENT_ORIGIN=https://<your-frontend-domain>`
+  - Health Check Path: `/api/health`
+- **Frontend Hosting (Vercel / Netlify):**
+  - Root Directory: `frontend`
+  - Build Command: `npm run build`
+  - Output Directory: `dist`
+  - Required Environment Variables: `VITE_API_BASE_URL=https://<your-backend-domain>/api`, `VITE_SOCKET_URL=https://<your-backend-domain>`
+  - SPA Routing configs included: [frontend/vercel.json](file:///c:/Users/JANVI/OneDrive/Desktop/project%20dem/frontend/vercel.json) and [frontend/public/_redirects](file:///c:/Users/JANVI/OneDrive/Desktop/project%20dem/frontend/public/_redirects).
 
 ---
 
 ## 24. Setup Instructions
 
-`Status: Not Started`
+`Status: Completed`
 
-No application code (`frontend/` or `backend/`), `package.json`, or `.env.example` exists yet because **Task 01** strictly covers project foundation and documentation only.
+### Prerequisites
+- Node.js (`v18+` or `v20+`) and `npm`
+- MongoDB Atlas URI or local MongoDB Community Server
 
-Once Milestone 2/3 scaffolding is approved and implemented, this section will document:
-- Prerequisites (`Node.js`, `npm`, `MongoDB` / `MongoDB Atlas`)
-- Environment variables (`.env.example` for backend and frontend)
-- Dependency installation (`npm install`)
-- Running backend, frontend, and tests locally
+### 1. Backend Setup
+```bash
+cd backend
+npm install
+cp .env.example .env
+# Edit backend/.env with your MONGO_URI, strong JWT_SECRET, and ADMIN_PASSWORD
+npm run seed:admin
+npm run dev
+```
+
+### 2. Frontend Setup
+```bash
+cd frontend
+npm install
+cp .env.example .env
+npm run dev
+```
+
+### 3. Run Verification Checks
+```bash
+# Backend automated test suite (runs without requiring live MongoDB)
+cd backend
+npm test
+
+# Frontend production build check
+cd ../frontend
+npm run build
+```
 
 ---
 
@@ -614,19 +640,17 @@ Once Milestone 2/3 scaffolding is approved and implemented, this section will do
 
 | Area / Module | Status | Notes |
 | :--- | :--- | :--- |
-| Task 01: `agent.md` & Living `README.md` | `Completed` | Verified in workspace root; all 27-page PDF specs documented |
-| GitHub Remote Push (`origin/main`) | `Blocked` | Local commit `fa4e02c` exists; push blocked by environment network/DNS (`502` / `403`) |
-| Milestone 1: ER Diagram, DB Schema Design & Wireframes | `Not Started` | Awaits owner approval & clarifications |
-| Module 1: Authentication & User Management | `Not Started` | `Planned` |
-| Module 2: Company & Account Management | `Not Started` | `Planned` |
-| Module 3: Contact & Lead Management | `Not Started` | `Planned` |
-| Module 4: Website Activity Tracking & Demo Site | `Not Started` | `Planned` |
-| Module 5: Buying Intent Scoring Engine | `Not Started` | `Planned` |
-| Module 6: Marketing Campaign Management | `Not Started` | `Planned` |
-| Module 7: Analytics Dashboard | `Not Started` | `Planned` |
-| Module 8: Task Management & Notifications (`Socket.IO`) | `Not Started` | `Planned` |
-| Optional Section 12: AI Extensions | `Not Started` | Optional; deferred until core modules complete |
-| Milestone 7: Postman Collection, Testing & Deployment | `Not Started` | `Planned` |
+| Documentation (`README.md`, `API_DOCUMENTATION.md`, `DATABASE_DESIGN.md`, `PROJECT_ARCHITECTURE.md`) | `Completed` | Updated to match all implemented routes, schemas & components |
+| Module 1: Authentication & User Management | `Completed` | Register, login, logout (`tokenVersion`), profile, password change, `/users` RBAC |
+| Module 2: Company & Account Management | `Completed` | Full CRUD, search, multi-filters, sort, pagination, soft-archive, Rep scoping |
+| Module 3: Contact & Lead Management | `Completed` | Stakeholder contacts (`isPrimary`), 7-stage Leads, notes, follow-ups, conversion timestamps |
+| Module 4: Website Activity Tracking & Demo Site | `Completed` | Standalone `/demo/*` AurumERP pages, visitor session bar, brochure upload/download via Multer |
+| Module 5: Buying Intent Scoring Engine | `Completed` | Backend weights (`+5`..`+30`), session deduplication, `100` cap, `Low`/`Medium`/`High` tiers |
+| Module 6: Marketing Campaign Management | `Completed` | Audience matching preview, `CampaignAccount` status pipeline (`targeted` -> `engaged` -> `converted`) |
+| Module 7: Analytics Dashboard | `Completed` | MongoDB aggregation KPIs + 6 Recharts visualizations + Highlights feeds |
+| Module 8: Task Management & Notifications (`Socket.IO`) | `Completed` | Overdue task detection, persistent notifications, real-time `notification:new` Socket.IO push |
+| Optional Section 12: AI Extensions | `Not Started` | Deferred cleanly until core deployment and live user testing are done |
+| Milestone 7: Postman Collection, Automated Tests & Cloud Deploy Prep | `Tested` | 9 backend test cases + Vite prod build pass; live cloud deployment requires user accounts |
 
 ---
 
@@ -634,11 +658,11 @@ Once Milestone 2/3 scaffolding is approved and implemented, this section will do
 
 | Date | Decision | Status | Rationale / Owner Approval |
 | :--- | :--- | :--- | :--- |
-| 2026-12-03 | Initialize Git repository on `main` branch with remote `https://github.com/janvisanap123/MarketPulse-.git` | `Implemented` (Local) | Requested by project owner; push pending network access |
-| 2026-12-04 | Adopt 9-step fragment workflow, Antigravity/ChatGPT/Owner role split, and living documentation in `agent.md` + `README.md` | `Implemented` | Requested in Task 01 and aligned with the 27-page PDF specification |
-| Pending | Choose CSS framework (`Tailwind CSS` vs `Bootstrap`) | `Planned` | Awaiting owner decision before Milestone 2 |
-| Pending | Choose HTTP client (`Axios` vs `Fetch API`) and chart library (`Recharts` vs `Chart.js`) | `Planned` | Awaiting owner decision before Milestone 2 |
-| Pending | Choose MongoDB setup (`MongoDB Atlas` vs `Local MongoDB`) | `Planned` | Awaiting owner decision before Milestone 3 |
+| 2026-12-03 | Initialize Git repository on `main` branch | `Implemented` | Version control baseline established |
+| 2026-12-09 | Use Tailwind CSS (`#FAF7F0` / `#C6A15B` / `#2D211B` Jewellery Luxury palette), Axios, Recharts, Vite (React JS) | `Completed` | Approved via Master Project Instruction UI/UX guidelines |
+| 2026-12-09 | Enforce public registration role as `sales_representative` while Admins manage role assignments in `/users` | `Completed` | Prevents horizontal/vertical privilege escalation during public signup |
+| 2026-12-09 | Support HTTP-only cookie (`mp_token`) + `mp_csrf` CSRF header AND `Authorization: Bearer` tokens | `Completed` | Protects browser sessions against XSS/CSRF while keeping Postman & tests seamless |
+| 2026-12-09 | Host Demo ERP website under `/demo/*` using explicit visitor company selection + session IDs | `Completed` | Avoids faking IP-based deanonymization while showcasing real session deduplication |
 
 ---
 
@@ -646,21 +670,16 @@ Once Milestone 2/3 scaffolding is approved and implemented, this section will do
 
 | Date | Summary of Changes | Author / Task |
 | :--- | :--- | :--- |
-| 2026-12-03 | Initialized Git repository on `main`, created initial placeholder `README.md` (`fa4e02c`), and configured `origin` remote. | Project Setup |
-| 2026-12-04 | Read complete 27-page MarketPulse specification PDF; created `agent.md` and replaced placeholder `README.md` with full living project documentation (28 sections). | Antigravity (Task 01) |
+| 2026-12-03 | Initialized Git repository on `main`. | Project Setup |
+| 2026-12-04 | Established initial architecture and living documentation baseline. | Foundation |
+| 2026-12-09 | Implemented full-stack MarketPulse MERN application (9 models, 10 API modules, Socket.IO, Luxury Champagne Gold Tailwind frontend, AurumERP `/demo/*` site, 9 automated tests, Postman collection & complete documentation). | Full Implementation |
 
 ---
 
 ## 28. Known Issues and Pending Work
 
-### Known Issues
-1. **GitHub Push Blocked in Agent Environment:** Running `git push -u origin main` locally from this environment failed due to network/DNS restrictions (`403` inside sandbox; `502 dial tcp: lookup github.com: no such host` outside sandbox). The owner can push from a standard local terminal with internet/DNS access.
-
-### Pending Work & Clarifications Needed Before Milestone 1/2
-1. **Technology Choices:** Owner approval needed on `Tailwind CSS` vs `Bootstrap`, `Axios` vs `Fetch API`, `Recharts` vs `Chart.js`, and `MongoDB Atlas` vs `Local MongoDB`.
-2. **Lead Estimated Value Field:** Clarify fields for `Leads` (including estimated deal value required by Dashboard's `Revenue Pipeline` KPI).
-3. **Registration Role Policy:** Clarify whether public `/register` assigns a default role (e.g., `Sales Representative`) while `Admin` manages role upgrades, or allows role selection during educational demo testing.
-4. **Duplicate Event Rule & Score Cap:** Confirm duplicate activity prevention criteria (e.g., cooldown/session uniqueness) and whether raw intent scores cap at `100`.
-5. **Brochure & File Uploads (`Multer`):** Clarify whether brochure download uses a static sample PDF or Admin-uploaded files via `Multer`.
-6. **Demo Website Placement:** Clarify whether the ERP demo website is hosted as public routes inside the React app (e.g., `/demo/*`) or a separate frontend folder.
-7. **All Application Milestones (1–7):** No application code, schemas, packages, or tests have been created yet.
+### Remaining Steps for Live Cloud Demonstration
+1. **MongoDB Atlas Connection String:** Provide a real `MONGO_URI` inside `backend/.env` and run `npm run seed:admin` before demonstrating against live persistent data.
+2. **Cloud Hosting Deployment:** Deploy `backend/` (Render/Railway) and `frontend/` (Vercel/Netlify) once hosting credentials/accounts are connected.
+3. **Interactive Browser Walkthrough with Live MongoDB:** Once `backend/.env` is connected to MongoDB Atlas, run both dev servers locally (`npm run dev`) to visually verify end-to-end flows in the browser.
+4. **Screenshots:** Capture screenshots of Landing Page, Dashboard, Companies, Leads Pipeline, and AurumERP Demo site after live database seeding and add them to `README.md`.

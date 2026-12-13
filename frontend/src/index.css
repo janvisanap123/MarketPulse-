@@ -1,0 +1,29 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-canvas text-brown-espresso font-sans;
+  }
+
+  h1,
+  h2,
+  .font-editorial {
+    @apply font-serif tracking-tight text-brown-espresso;
+  }
+}
+
+@layer components {
+  .mp-card {
+    @apply bg-white rounded-xl border border-gold-light/50 shadow-card;
+  }
+
+  .mp-input {
+    @apply w-full rounded-lg border border-gold-light bg-white px-3.5 py-2.5 text-sm text-brown-espresso placeholder:text-muted/70 focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/20 transition;
+  }
+
+  .mp-label {
+    @apply block text-xs font-semibold uppercase tracking-wider text-brown mb-1.5;
+  }
+}

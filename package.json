@@ -10,6 +10,7 @@
     "frontend": "npm --prefix frontend run dev",
     "build": "npm --prefix frontend run build",
     "test": "npm --prefix backend test",
-    "seed:admin": "npm --prefix backend run seed:admin"
+    "seed:admin": "npm --prefix backend run seed:admin",
+    "seed:demo": "npm --prefix backend run seed:demo"
   }
 }
